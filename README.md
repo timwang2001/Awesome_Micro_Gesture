@@ -75,6 +75,14 @@ This section tracks representative MGR methods in chronological order, covering 
 
 | Date    | Institute | Paper                                                                                                                                                                                   | Publication | Others |
 |---------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|--------|
+| 2026/11/18 | - | [TableControl: Gesture Interaction Through Surface Vibrations](https://arxiv.org/abs/2611.24218)<br>Authors: Florian Hettstedt, Andreas Erbslöh, Gregor Schiele<br>arXiv: 2611.24218 | ArXiv | - |
+| 2026/11/15 | - | [QA-CMIF:Accurate and Lightweight Cross-Modal Latent Imputation and Fusion for Fault-Tolerant sEMG-Inertial Hand Gesture Recognition](https://arxiv.org/abs/2611.20124)<br>Authors: Xinyu Tao, Shuang Huang, Yeyun Cai, Fang Deng<br>arXiv: 2611.20124 | ArXiv | - |
+| 2026/11/11 | - | [How Far Can Frozen Vision-Language Models Go on Event Data? A Training-Free Study on EventBench](https://arxiv.org/abs/2611.15756)<br>Authors: Md Kamrujjaman Mobin, Md Salman Shamil, Md Adnan Arefeen<br>arXiv: 2611.15756 | ArXiv | - |
+| 2026/11/06 | - | [Rhythmic Fitness Beat 'Em All using Real-Time Monocular Human Pose Estimation](https://arxiv.org/abs/2611.09228)<br>Authors: Yanis Zaoui, Valentin Bégel, Mohamed Adjel<br>arXiv: 2611.09228 | ArXiv | - |
+| 2026/10/31 | - | [Device Identification and Motion Classification of Passive Nonlinear RF Transponders Using Wi-Fi Channel State Information](https://arxiv.org/abs/2611.01254)<br>Authors: Cory Hilton, Jeffrey A. Nanzer<br>arXiv: 2611.01254 | ArXiv | - |
+| 2026/10/25 | - | [Cross-User Adaptation for sEMG Gesture Recognition via Continual Learning](https://arxiv.org/abs/2610.34011)<br>Authors: Aran Ramakrishnan, Shubhi Mishra, Tyler Ham, Assel Kembay, Jason Eshraghian<br>arXiv: 2610.34011 | ArXiv | - |
+| 2026/10/23 | - | [VERA-Hand: A Verified Multidimensional Benchmark for 2D Hand Pose Estimation in Third-Person Dynamic Gesture Videos](https://arxiv.org/abs/2610.32517)<br>Authors: Gibran Benitez-Garcia, Hiroki Takahashi<br>arXiv: 2610.32517 | ArXiv | - |
+| 2026/10/18 | - | [SurGPT: A Multi-Task Foundation Model for Robotic Surgical Skills Assessment and Gesture Recognition](https://arxiv.org/abs/2610.25426)<br>Authors: Parham M. Kebria, Saeid Nahavandi, Mehrdad Saif, Fernando Bello<br>arXiv: 2610.25426 | ArXiv | - |
 | 2026/03 | INRIA | [B-MoE: A Body-Part-Aware Mixture-of-Experts "All Parts Matter" Approach to Micro-Action Recognition](https://arxiv.org/abs/2603.24245) | ArXiv | - |
 | 2026/03 | NUPT | [FG-SGL: Fine-Grained Semantic Guidance Learning via Motion Process Decomposition for Micro-Gesture Recognition](https://arxiv.org/abs/2603.16269) | ArXiv | - |
 |2026/01| NUPT | [Adaptive Spatiotemporal Graph Network with Cross-Stream Interaction for Micro-Gesture Recognition](https://ieeexplore.ieee.org/abstract/document/11399839) | ICCECE | - |
@@ -98,8 +106,6 @@ This section tracks representative MGR methods in chronological order, covering 
 |2022/12| TJU | [CdCLR: Clip-Driven Contrastive Learning for Skeleton-Based Action Recognition](https://ieeexplore.ieee.org/document/10008837)| VCIP | -|
 |2022/08| Univ. of Oulu | [Efficient dense-graph convolutional network with inductive prior augmentations for unsupervised micro-gesture recognition](https://ieeexplore.ieee.org/document/9956565/authors#authors) | ICPR |-|
 |2021/07| TJU             | [iMiGUE: An Identity-free Video Dataset for Micro-Gesture Understanding and Emotion Analysis](https://ArXiv.org/abs/2107.00285)                                                    | CVPR       | [Github](https://github.com/linuxsino/iMiGUE) |
-
-
 ## ♥️Contributing
 
 We warmly welcome contributions from the community. You can submit pull requests to add new papers, datasets, projects, or to fix incorrect entries. Please format each new row as `"Date|Institute|Paper|Publication|Project link"` to keep the table consistent. Thank you for helping improve this repository.
