@@ -55,9 +55,13 @@ Representative methods for micro-gesture and micro-action recognition, temporal 
 
 | Date | Institute | Paper | Publication | Resources |
 | --- | --- | --- | --- | --- |
+| 2026/10 | TUM, Univ. of Tübingen | [PRIMA: Pose Refined Inductive Motion Adapter for Zero Shot Social Bodily Behavior Recognition](https://arxiv.org/abs/2610.25482) | ACM MM 2026 | [Publication](https://mcml.ai/publications/dbf%2B26a/) |
 | 2026/09 | USTC, Unisound | [SoftRerank: Hierarchical Soft Fusion with Candidate-Label Reranking for Long-Tailed Micro-Action Recognition](https://arxiv.org/abs/2609.08221) | ACM MM 2026 (MAC) | - |
+| 2026/08 | Wuhan Univ. | [Recognition-Conditioned Reasoning: A Training-Free Multimodal-LLM Pipeline for Fine-Grained Micro-Action Understanding](https://arxiv.org/abs/2608.21022) | ACM MM 2026 (MAC) | - |
+| 2026/08 | Univ. of Oulu, PKU | [Zero-MELO: Test-Time Evidence Calibration with Multimodal LLMs for Zero-Shot Micro-Gesture Recognition](https://arxiv.org/abs/2608.14854) | ACM MM 2026 | - |
 | 2026/08 | HIT Shenzhen, GBU | [SwinT-Enhanced Class-Wise Fusion for Micro-gesture Classification](https://link.springer.com/chapter/10.1007/978-981-92-4529-1_3) | EI-MiGA@IJCAI 2026 | - |
 | 2026/07 | HIT Shenzhen, GBU | [GMoT: Gated Motion-Aware Tokenization for Fine-Grained Micro-Gesture Video Reasoning with Multimodal LLMs](https://arxiv.org/abs/2607.16322) | ACM MM 2026 | [Code](https://github.com/timwang2001/GMoT) |
+| 2026/06 | HFUT | [A Multi-Modal Framework with Cross-Subject Pseudo-Labeling and Semantic Alignment for Micro-Gesture Recognition](https://arxiv.org/abs/2606.13030) | EI-MiGA@IJCAI 2026 | [Proceedings](https://link.springer.com/chapter/10.1007/978-981-92-4529-1_5) |
 | 2026/06 | HFUT | [Motion Reinforces Appearance: RGB-Skeleton Gated Residual Fusion for Micro-Gesture Online Recognition](https://arxiv.org/abs/2606.11645) | EI-MiGA@IJCAI 2026 | [Proceedings](https://link.springer.com/chapter/10.1007/978-981-92-4529-1_7) |
 | 2026/06 | HFUT | [Self-supervised Learning Matters: A Simple Ensemble Solution for Micro-Gesture Recognition](https://arxiv.org/abs/2606.09261) | EI-MiGA@IJCAI 2026 | [Proceedings](https://link.springer.com/chapter/10.1007/978-981-92-4529-1_2) |
 | 2026/06 | HFUT | [Spatial-Temporal Decoupled Adapter for Micro-gesture Online Recognition](https://arxiv.org/abs/2606.07355) | EI-MiGA@IJCAI 2026 | [Proceedings](https://link.springer.com/chapter/10.1007/978-981-92-4529-1_6) |
