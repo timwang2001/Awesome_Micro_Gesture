@@ -7,8 +7,7 @@ on:
     - cron: "0 18 * * 0"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   update-arxiv:
@@ -16,42 +15,30 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - name: Install minimal dependencies
-        run: |
-          python -m pip install --upgrade pip
-
-      - name: Update README with recent arXiv papers
+      - name: Find recent arXiv papers
+        id: candidates
         env:
-          # Keep workflow resilient to transient network/API errors.
-          ARXIV_STRICT_FETCH: "0"
-        run: python scripts/update_arxiv.py
+          ARXIV_STRICT_FETCH: "1"
+        run: |
+          python scripts/update_arxiv.py
+          git diff -- README.md data/seen_arxiv_ids.txt > arxiv-candidates.patch
+          if [ -s arxiv-candidates.patch ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Create pull request when files changed
-        uses: peter-evans/create-pull-request@v6
+      - name: Upload candidate patch
+        if: steps.candidates.outputs.found == 'true'
+        uses: actions/upload-artifact@v7
         with:
-          token: ${{ github.token }}
-          branch: chore/auto-update-arxiv
-          branch-suffix: timestamp
-          delete-branch: true
-          commit-message: "chore: update latest arxiv papers"
-          title: "chore: update latest arXiv papers"
-          body: |
-            ## Summary
-            - run `scripts/update_arxiv.py`
-            - prepend recent arXiv papers to the `## 🔨Methods` README table
-            - update `data/seen_arxiv_ids.txt`
-
-            This PR was created automatically by the GitHub Actions workflow.
-          labels: |
-            automation
-            arxiv
-          add-paths: |
-            README.md
-            data/seen_arxiv_ids.txt
+          name: arxiv-candidates
+          path: arxiv-candidates.patch
+          if-no-files-found: error

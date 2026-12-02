@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Fetch recent micro-gesture related arXiv papers and update README."""
+"""Collect recent micro-gesture and micro-action arXiv papers for review."""
 
 from __future__ import annotations
 
 import datetime as dt
+import html
 import os
 import re
-import time
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -19,41 +20,33 @@ README_PATH = ROOT / "README.md"
 SEEN_IDS_PATH = ROOT / "data" / "seen_arxiv_ids.txt"
 
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
-QUERY_TERMS = [
+QUERY_TERMS = (
     "micro gesture",
     "micro-gesture",
-    "subtle gesture",
-    "fine-grained gesture",
-    "gesture understanding",
-    "gesture recognition",
-]
-
-# Keep recall high; filter obvious noise from text-heavy domains.
-NEGATIVE_TERMS = {
-    "quantum",
-    "protein",
-    "molecule",
-    "medical imaging",
-    "galaxy",
-    "stock market",
-    "speech recognition",
-}
-POSITIVE_TERMS = {
-    "gesture",
-    "micro-gesture",
-    "micro gesture",
-    "hand",
-    "body",
-    "skeleton",
-    "emg",
-    "imu",
-    "sign language",
-    "pose",
-    "video",
-    "vision",
-    "wearable",
-    "emotion",
-}
+    "microgesture",
+    "micro action",
+    "micro-action",
+    "microaction",
+    "iMiGUE",
+    "MA-52",
+    "MMA-52",
+    "MMA-82",
+    "MA-Bench",
+)
+MICRO_MOVEMENT = re.compile(
+    r"\bmicro[-\s\u2010-\u2015]?(?:gestures?|actions?)\b"
+    r"|\b(?:imigue|ma[- ]?(?:52|bench)|mma[- ]?(?:52|82))\b",
+    re.IGNORECASE,
+)
+ARXIV_LINK = re.compile(
+    r"https?://(?:(?:www|export)\.)?arxiv\.org/(?:abs|pdf)/"
+    r"(?P<id>\d{4}\.\d{4,5}|[a-z][a-z.-]*/\d{7})(?:v\d+)?(?:\.pdf)?"
+    r"(?=$|[\s#?)/>,\]])",
+    re.IGNORECASE,
+)
+METHODS_HEADING = "## 🔨Methods"
+TABLE_HEADER = "| Date | Institute | Paper | Publication | Resources |"
+TABLE_SEPARATOR = "| --- | --- | --- | --- | --- |"
 
 MAX_PER_RUN = 8
 MAX_SEARCH_RESULTS = 80
@@ -79,15 +72,12 @@ def write_seen_ids(path: Path, ids: Iterable[str]) -> None:
 
 
 def normalize_arxiv_id(raw_id: str) -> str:
-    match = re.search(r"arxiv\.org/(?:abs|pdf)/([^v?/]+)", raw_id)
-    if match:
-        return match.group(1)
-    return raw_id.rsplit("/", 1)[-1]
+    match = ARXIV_LINK.fullmatch(raw_id)
+    return match["id"].lower() if match else ""
 
 
 def build_query() -> str:
-    quoted = [f'all:"{term}"' for term in QUERY_TERMS]
-    return " OR ".join(quoted)
+    return " OR ".join(f'{field}:"{term}"' for term in QUERY_TERMS for field in ("ti", "abs"))
 
 
 def get_text(node: ET.Element | None, default: str = "") -> str:
@@ -117,7 +107,7 @@ def fetch_recent_entries() -> list[dict]:
         except Exception as exc:  # noqa: BLE001 - keep error handling broad for network robustness.
             last_error = exc
             if attempt < MAX_FETCH_RETRIES:
-                time.sleep(attempt * 2)
+                time.sleep(attempt * 3)
             else:
                 raise RuntimeError(f"arXiv request failed after {MAX_FETCH_RETRIES} attempts: {last_error}") from exc
 
@@ -125,23 +115,27 @@ def fetch_recent_entries() -> list[dict]:
         raise RuntimeError("arXiv response payload is empty.")
 
     root = ET.fromstring(payload)
+    if root.tag != f"{{{NS['atom']}}}feed":
+        raise RuntimeError("arXiv did not return an Atom feed.")
 
     entries: list[dict] = []
     now = dt.datetime.now(dt.timezone.utc)
     oldest_allowed = now - dt.timedelta(days=RECENT_DAYS)
 
     for entry in root.findall("atom:entry", NS):
-        published_text = get_text(entry.find("atom:published", NS))
-        if not published_text:
-            continue
-        published = dt.datetime.fromisoformat(published_text.replace("Z", "+00:00"))
-        if published < oldest_allowed:
-            continue
-
         raw_id = get_text(entry.find("atom:id", NS))
+        summary = get_text(entry.find("atom:summary", NS))
+        if "/api/errors" in raw_id:
+            raise RuntimeError(f"arXiv API error: {summary}")
         arxiv_id = normalize_arxiv_id(raw_id)
         title = get_text(entry.find("atom:title", NS))
-        summary = get_text(entry.find("atom:summary", NS)).lower()
+        published_text = get_text(entry.find("atom:published", NS))
+        if not arxiv_id or not title or not published_text:
+            continue
+        published = dt.datetime.fromisoformat(published_text.replace("Z", "+00:00"))
+        if not oldest_allowed <= published <= now:
+            continue
+
         authors = [get_text(author.find("atom:name", NS)) for author in entry.findall("atom:author", NS)]
         authors = [name for name in authors if name]
 
@@ -151,8 +145,8 @@ def fetch_recent_entries() -> list[dict]:
                 "title": title,
                 "url": f"https://arxiv.org/abs/{arxiv_id}",
                 "authors": authors,
-                "published": published.date().isoformat(),
-                "text_blob": f"{title.lower()} {summary}",
+                "published": published.strftime("%Y/%m"),
+                "text_blob": f"{title} {summary}",
             }
         )
 
@@ -160,72 +154,56 @@ def fetch_recent_entries() -> list[dict]:
 
 
 def is_relevant(text_blob: str) -> bool:
-    if "gesture" not in text_blob:
-        return False
-    if not any(term in text_blob for term in POSITIVE_TERMS):
-        return False
-    if any(term in text_blob for term in NEGATIVE_TERMS):
-        return False
-    return True
+    return MICRO_MOVEMENT.search(text_blob) is not None
+
+
+def escape_table_text(text: str) -> str:
+    return re.sub(r"([\\\[\]|`*_~])", r"\\\1", html.escape(text, quote=False))
 
 
 def format_table_row(entry: dict) -> str:
-    author_text = ", ".join(entry["authors"]) if entry["authors"] else "Unknown"
-    date_text = entry["published"].replace("-", "/")
-    paper_cell = f"[{entry['title']}]({entry['url']})<br>Authors: {author_text}<br>arXiv: {entry['id']}"
-    return f"| {date_text} | - | {paper_cell} | ArXiv | - |"
+    title = escape_table_text(entry["title"])
+    authors = escape_table_text(", ".join(entry["authors"])) or "Unknown"
+    paper = f"[{title}]({entry['url']})<br>Authors: {authors}"
+    return f"| {entry['published']} | - | {paper} | arXiv | - |"
 
 
 def update_methods_table(readme_text: str, new_rows: list[str]) -> str:
     lines = readme_text.splitlines()
-    methods_idx = None
-    for i, line in enumerate(lines):
-        if re.match(r"^##\s+.*methods", line.strip(), flags=re.IGNORECASE):
-            methods_idx = i
-            break
-    if methods_idx is None:
-        # Fallback: create a new Methods section at the end to avoid hard failure.
-        block = [
-            "",
-            "## 🔨Methods",
-            "",
-            "| Date    | Institute | Paper | Publication | Others |",
-            "|---------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|--------|",
-            *new_rows,
-            "",
-        ]
-        return readme_text.rstrip() + "\n" + "\n".join(block)
+    section_start = lines.index(METHODS_HEADING) + 1
+    table_start = next(
+        (i for i in range(section_start, len(lines)) if lines[i].startswith((TABLE_HEADER, "## "))),
+        len(lines),
+    )
+    if lines[table_start : table_start + 2] != [TABLE_HEADER, TABLE_SEPARATOR]:
+        raise ValueError("The README Methods section is missing its expected table.")
 
-    table_start = None
-    for i in range(methods_idx + 1, len(lines)):
-        if lines[i].startswith("|") and "Date" in lines[i] and "Paper" in lines[i]:
-            table_start = i
-            break
-    if table_start is None or table_start + 1 >= len(lines):
-        insert_at = methods_idx + 1
-        table_header = [
-            "",
-            "| Date    | Institute | Paper | Publication | Others |",
-            "|---------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|--------|",
-        ]
-        updated = lines[:insert_at] + table_header + new_rows + lines[insert_at:]
-        return "\n".join(updated).rstrip() + "\n"
-
-    # header line + separator line
     data_start = table_start + 2
     data_end = data_start
-    while data_end < len(lines):
-        line = lines[data_end]
-        if line.startswith("## "):
-            break
-        if line and not line.startswith("|"):
-            break
+    while data_end < len(lines) and lines[data_end].startswith("|"):
         data_end += 1
 
-    existing_rows = [row for row in lines[data_start:data_end] if row.strip()]
-    merged_rows = new_rows + existing_rows
-    updated = lines[:data_start] + merged_rows + lines[data_end:]
-    return "\n".join(updated).rstrip() + "\n"
+    existing_rows = lines[data_start:data_end]
+    # Keep existing rows first within each YYYY/MM.
+    merged_rows = sorted(existing_rows + new_rows, key=lambda row: row.split("|", 2)[1].strip(), reverse=True)
+    updated = "\n".join(lines[:data_start] + merged_rows + lines[data_end:])
+    return updated + ("\n" if readme_text.endswith("\n") else "")
+
+
+def report_candidates(rows: list[str]) -> None:
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+
+    lines = ["### arXiv review candidates", ""]
+    if rows:
+        lines.extend([TABLE_HEADER, TABLE_SEPARATOR, *rows, ""])
+        lines.append("Download the `arxiv-candidates` artifact for the proposed patch.")
+    else:
+        lines.append(f"No new matching papers were found in the last {RECENT_DAYS} days.")
+
+    with Path(summary_path).open("a", encoding="utf-8") as summary:
+        summary.write("\n".join(lines) + "\n")
 
 
 def main() -> int:
@@ -233,7 +211,10 @@ def main() -> int:
         print(f"ERROR: README not found at {README_PATH}", file=sys.stderr)
         return 1
 
+    readme_text = README_PATH.read_text(encoding="utf-8")
     seen_ids = read_seen_ids(SEEN_IDS_PATH)
+    listed_ids = {match["id"].lower() for match in ARXIV_LINK.finditer(readme_text)}
+    known_ids = seen_ids | listed_ids
 
     try:
         entries = fetch_recent_entries()
@@ -252,11 +233,10 @@ def main() -> int:
             deduped[item["id"]] = item
 
     candidate_entries = [item for item in deduped.values() if is_relevant(item["text_blob"])]
-    new_entries = [item for item in candidate_entries if item["id"] not in seen_ids][:MAX_PER_RUN]
-
-    readme_text = README_PATH.read_text(encoding="utf-8")
+    new_entries = [item for item in candidate_entries if item["id"] not in known_ids][:MAX_PER_RUN]
 
     if not new_entries:
+        report_candidates([])
         print("No new relevant papers found; README and seen IDs are unchanged.")
         return 0
 
@@ -267,6 +247,7 @@ def main() -> int:
     updated_seen = set(seen_ids)
     updated_seen.update(entry["id"] for entry in new_entries)
     write_seen_ids(SEEN_IDS_PATH, updated_seen)
+    report_candidates(rows)
 
     print(
         f"Fetched {len(entries)} recent entries, {len(candidate_entries)} passed filters, "
