@@ -14,7 +14,7 @@ Official companion to *Micro-gesture Recognition: A Comprehensive Survey of Data
 >
 > \* Equal contribution. † Corresponding authors.
 
-**[Journal article](https://link.springer.com/article/10.1007/s11633-025-1629-x)** · **[Publisher PDF](https://www.mi-research.net/article/exportPdf?id=653b8669-5c9b-408e-bc60-265c0aa57df4&language=en)**
+**[Project website](https://timwang2001.github.io/Awesome_Micro_Gesture/)** · **[Journal article](https://link.springer.com/article/10.1007/s11633-025-1629-x)** · **[Publisher PDF](https://www.mi-research.net/article/exportPdf?id=653b8669-5c9b-408e-bc60-265c0aa57df4&language=en)**
 
 ![Comparison of gestures and micro-gestures](image/comparison.png)
 
@@ -100,6 +100,8 @@ Representative methods for micro-gesture and micro-action recognition, temporal 
 Open an [issue](https://github.com/timwang2001/Awesome_Micro_Gesture/issues) or submit a pull request to add a resource or correct an entry. Use the existing table columns and link to the paper and any official code, data, or project page.
 
 The [weekly arXiv workflow](https://github.com/timwang2001/Awesome_Micro_Gesture/actions/workflows/update_arxiv.yml) searches arXiv records registered with DataCite and lists new candidates in its run summary. When candidates are found, it attaches a patch for review.
+
+The website is rebuilt from the tables in this README. Run `python3 scripts/build_site.py` to generate a local copy in `_site/`.
 
 ## 🗒️Citation
 

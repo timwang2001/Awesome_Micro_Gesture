@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awesome Micro-Gesture | Research Index</title>
+  <meta name="description" content="Find papers, datasets, and challenges for micro-gesture and micro-action recognition. The official companion to the Machine Intelligence Research survey.">
+  <meta name="theme-color" content="#161526">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Awesome Micro-Gesture | Research Index">
+  <meta property="og:description" content="Papers, datasets, and challenges for micro-gesture and micro-action recognition.">
+  <meta property="og:url" content="https://timwang2001.github.io/Awesome_Micro_Gesture/">
+  <meta property="og:image" content="https://timwang2001.github.io/Awesome_Micro_Gesture/assets/comparison.png">
+  <link rel="canonical" href="https://timwang2001.github.io/Awesome_Micro_Gesture/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/index.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#resources">Skip to resources</a>
+  <div class="hero-shell" id="top">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="#top">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Awesome Micro-Gesture</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#resources">Index</a>
+          <a href="#challenges">Challenges</a>
+          <a href="#survey">Survey</a>
+        </nav>
+        <a class="repo-link" href="https://github.com/timwang2001/Awesome_Micro_Gesture">GitHub</a>
+      </div>
+    </header>
+
+    <section class="hero wrap" aria-labelledby="site-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Machine Intelligence Research</p>
+        <h1 id="site-title">Micro-Gesture<br><em>Research Index</em></h1>
+        <p class="hero-description">Explore datasets, methods, and challenges for recognizing subtle human movement.</p>
+        <div class="hero-links">
+          <a class="button button-primary" href="#resources" data-category-link="all">Browse resources</a>
+          <a class="button button-quiet" href="$survey_url">Read the survey</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <div class="figure-label"><span>Illustrative gestures</span><span>Micro-gestures</span></div>
+        <a class="hero-image" href="assets/comparison.png" aria-label="Open the gesture comparison at full size">
+          <img src="assets/comparison.png" width="2529" height="1425" fetchpriority="high"
+            alt="Side-by-side survey examples of throwing and hand waving, and of touching the face and pressing the lips.">
+        </a>
+        <figcaption>Gesture examples from the survey</figcaption>
+      </figure>
+    </section>
+
+    <div class="wrap">
+      <nav class="hero-index" aria-label="Browse by resource type">
+        <a href="#resources" data-category-link="datasets"><strong>$dataset_count</strong><span>Datasets</span></a>
+        <a href="#resources" data-category-link="methods"><strong>$method_count</strong><span>Methods</span></a>
+        <a href="#challenges"><strong>$challenge_count</strong><span>Challenges</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <section class="wrap section library" id="resources" tabindex="-1" aria-labelledby="library-title">
+      <div class="section-heading">
+        <h2 id="library-title">Browse the index</h2>
+        <a class="text-link" href="https://github.com/timwang2001/Awesome_Micro_Gesture/issues/new">Suggest a resource</a>
+      </div>
+      <div class="library-controls" hidden>
+        <div class="category-controls" role="group" aria-label="Resource type">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="datasets" aria-pressed="false">Datasets</button>
+          <button type="button" data-filter="methods" aria-pressed="false">Methods</button>
+        </div>
+        <div class="field-controls">
+          <label class="search-field">
+            <span class="visually-hidden">Search resources</span>
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" id="resource-search" placeholder="Search titles and venues">
+          </label>
+          <label class="year-field">
+            <span class="visually-hidden">Publication year</span>
+            <select id="resource-year">
+              <option value="">All years</option>
+              $year_options
+            </select>
+          </label>
+        </div>
+      </div>
+      <p id="result-count" class="results-count" role="status">$resource_count resources</p>
+      <ul id="resource-list" class="resource-list">
+        $resource_cards
+      </ul>
+      <div class="empty-state" id="resource-empty" hidden>
+        <p>No resources match these filters.</p>
+        <button type="button" id="clear-filters" class="button button-outline">Clear filters</button>
+      </div>
+      <button type="button" id="more-resources" class="button button-outline more-button" hidden>Show more resources</button>
+    </section>
+
+    <section class="challenge-section" id="challenges" aria-labelledby="challenges-title">
+      <div class="wrap section">
+        <div class="section-heading"><h2 id="challenges-title">Challenges</h2></div>
+        <div class="challenge-grid">
+          $challenge_cards
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section survey-section" id="survey" aria-labelledby="survey-title">
+      <div class="survey-copy">
+        <h2 id="survey-title">The survey</h2>
+        <h3>$survey_title</h3>
+        <p class="survey-reference">$survey_reference</p>
+        <p class="survey-authors">$survey_authors</p>
+        <div class="survey-links">
+          <a class="button button-dark" href="$survey_url">Journal article</a>
+          <a class="button button-outline" href="$survey_pdf">Publisher PDF</a>
+        </div>
+        $survey_correction
+        <details class="citation">
+          <summary>BibTeX citation</summary>
+          <div class="citation-body">
+            <button type="button" class="button button-outline" id="copy-citation" hidden>Copy BibTeX</button>
+            <p id="citation-state" class="visually-hidden" role="status"></p>
+            <pre tabindex="0"><code id="bibtex">$bibtex</code></pre>
+          </div>
+        </details>
+      </div>
+      <figure class="trend">
+        <figcaption>Publication counts in the survey, 2019–2025</figcaption>
+        <a href="assets/MGs_trend.png" aria-label="Open the publication chart at full size">
+          <img src="assets/MGs_trend.png" width="1070" height="446" loading="lazy"
+            alt="The survey counts 27 publications in 2019, 48 in 2020, 67 in 2021, 89 in 2022, 102 in 2023, 127 in 2024, and 87 in 2025.">
+        </a>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="wordmark" href="#top">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Awesome Micro-Gesture</span>
+      </a>
+      <div>
+        <a href="https://github.com/timwang2001/Awesome_Micro_Gesture">Source on GitHub</a>
+        <a href="https://github.com/timwang2001/Awesome_Micro_Gesture/issues/new">Suggest a resource</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
