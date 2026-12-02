@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import json
 import os
 import re
 import sys
 import time
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Iterable
 
@@ -19,23 +19,21 @@ ROOT = Path(__file__).resolve().parents[1]
 README_PATH = ROOT / "README.md"
 SEEN_IDS_PATH = ROOT / "data" / "seen_arxiv_ids.txt"
 
-ARXIV_API_URL = "https://export.arxiv.org/api/query"
+DATACITE_API_URL = "https://api.datacite.org/dois"
+ARXIV_DATACITE_CLIENT = "arxiv.content"
 QUERY_TERMS = (
     "micro gesture",
-    "micro-gesture",
     "microgesture",
     "micro action",
-    "micro-action",
     "microaction",
     "iMiGUE",
     "MA-52",
     "MMA-52",
     "MMA-82",
-    "MA-Bench",
 )
 MICRO_MOVEMENT = re.compile(
     r"\bmicro[-\s\u2010-\u2015]?(?:gestures?|actions?)\b"
-    r"|\b(?:imigue|ma[- ]?(?:52|bench)|mma[- ]?(?:52|82))\b",
+    r"|\b(?:imigue|ma[- ]?52|mma[- ]?(?:52|82))\b",
     re.IGNORECASE,
 )
 ARXIV_LINK = re.compile(
@@ -53,10 +51,6 @@ MAX_SEARCH_RESULTS = 80
 RECENT_DAYS = 45
 REQUEST_TIMEOUT_SECONDS = 25
 MAX_FETCH_RETRIES = 3
-
-NS = {
-    "atom": "http://www.w3.org/2005/Atom",
-}
 
 
 def read_seen_ids(path: Path) -> set[str]:
@@ -76,68 +70,60 @@ def normalize_arxiv_id(raw_id: str) -> str:
     return match["id"].lower() if match else ""
 
 
-def build_query() -> str:
-    return " OR ".join(f'{field}:"{term}"' for term in QUERY_TERMS for field in ("ti", "abs"))
-
-
-def get_text(node: ET.Element | None, default: str = "") -> str:
-    if node is None or node.text is None:
-        return default
-    return re.sub(r"\s+", " ", node.text).strip()
-
-
 def fetch_recent_entries() -> list[dict]:
+    today = dt.datetime.now(dt.timezone.utc).date()
+    oldest_allowed = today - dt.timedelta(days=RECENT_DAYS)
+    phrases = " OR ".join(f'"{term}"' for term in QUERY_TERMS)
+    scope = f"titles.title:({phrases}) OR descriptions.description:({phrases})"
     params = {
-        "search_query": build_query(),
-        "sortBy": "submittedDate",
-        "sortOrder": "descending",
-        "start": 0,
-        "max_results": MAX_SEARCH_RESULTS,
+        "client-id": ARXIV_DATACITE_CLIENT,
+        "query": f"created:[{oldest_allowed.isoformat()} TO *] AND ({scope})",
+        "sort": "-created",
+        "page[size]": MAX_SEARCH_RESULTS,
+        "fields[dois]": "url,titles,descriptions,creators,dates",
     }
-    url = ARXIV_API_URL + "?" + urllib.parse.urlencode(params)
-
-    request = urllib.request.Request(url, headers={"User-Agent": "Awesome-Micro-Gesture-ArXiv-Updater/1.0"})
-    payload: bytes | None = None
-    last_error: Exception | None = None
+    url = DATACITE_API_URL + "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/vnd.api+json",
+            "User-Agent": "Awesome-Micro-Gesture-ArXiv-Updater/2.0",
+        },
+    )
     for attempt in range(1, MAX_FETCH_RETRIES + 1):
         try:
             with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-                payload = response.read()
+                payload = json.load(response)
             break
-        except Exception as exc:  # noqa: BLE001 - keep error handling broad for network robustness.
-            last_error = exc
-            if attempt < MAX_FETCH_RETRIES:
-                time.sleep(attempt * 3)
-            else:
-                raise RuntimeError(f"arXiv request failed after {MAX_FETCH_RETRIES} attempts: {last_error}") from exc
-
-    if payload is None:
-        raise RuntimeError("arXiv response payload is empty.")
-
-    root = ET.fromstring(payload)
-    if root.tag != f"{{{NS['atom']}}}feed":
-        raise RuntimeError("arXiv did not return an Atom feed.")
+        except (OSError, ValueError) as exc:
+            if attempt == MAX_FETCH_RETRIES:
+                raise RuntimeError(f"DataCite request failed after {MAX_FETCH_RETRIES} attempts: {exc}") from exc
+            time.sleep(attempt * 3)
 
     entries: list[dict] = []
-    now = dt.datetime.now(dt.timezone.utc)
-    oldest_allowed = now - dt.timedelta(days=RECENT_DAYS)
-
-    for entry in root.findall("atom:entry", NS):
-        raw_id = get_text(entry.find("atom:id", NS))
-        summary = get_text(entry.find("atom:summary", NS))
-        if "/api/errors" in raw_id:
-            raise RuntimeError(f"arXiv API error: {summary}")
-        arxiv_id = normalize_arxiv_id(raw_id)
-        title = get_text(entry.find("atom:title", NS))
-        published_text = get_text(entry.find("atom:published", NS))
-        if not arxiv_id or not title or not published_text:
+    for record in payload["data"]:
+        attributes = record["attributes"]
+        arxiv_id = normalize_arxiv_id(attributes["url"])
+        titles = attributes.get("titles", [])
+        first_submission = min(
+            (item["date"] for item in attributes.get("dates", []) if item["dateType"] == "Submitted"),
+            default="",
+        )
+        if not arxiv_id or not titles or not first_submission:
             continue
-        published = dt.datetime.fromisoformat(published_text.replace("Z", "+00:00"))
-        if not oldest_allowed <= published <= now:
+        published = dt.date.fromisoformat(first_submission[:10])
+        if not oldest_allowed <= published <= today:
             continue
 
-        authors = [get_text(author.find("atom:name", NS)) for author in entry.findall("atom:author", NS)]
-        authors = [name for name in authors if name]
+        title = " ".join(titles[0]["title"].split())
+        abstract = " ".join(
+            item["description"] for item in attributes.get("descriptions", [])
+            if item["descriptionType"] == "Abstract"
+        )
+        authors = []
+        for creator in attributes.get("creators", []):
+            name = " ".join((creator.get("givenName") or "", creator.get("familyName") or "")).strip()
+            authors.append(name or creator["name"])
 
         entries.append(
             {
@@ -145,12 +131,12 @@ def fetch_recent_entries() -> list[dict]:
                 "title": title,
                 "url": f"https://arxiv.org/abs/{arxiv_id}",
                 "authors": authors,
-                "published": published.strftime("%Y/%m"),
-                "text_blob": f"{title} {summary}",
+                "published": published,
+                "text_blob": f"{title} {abstract}",
             }
         )
 
-    return entries
+    return sorted(entries, key=lambda paper: paper["published"], reverse=True)
 
 
 def is_relevant(text_blob: str) -> bool:
@@ -165,7 +151,7 @@ def format_table_row(entry: dict) -> str:
     title = escape_table_text(entry["title"])
     authors = escape_table_text(", ".join(entry["authors"])) or "Unknown"
     paper = f"[{title}]({entry['url']})<br>Authors: {authors}"
-    return f"| {entry['published']} | - | {paper} | arXiv | - |"
+    return f"| {entry['published']:%Y/%m} | - | {paper} | arXiv | - |"
 
 
 def update_methods_table(readme_text: str, new_rows: list[str]) -> str:
@@ -221,7 +207,7 @@ def main() -> int:
     except Exception as exc:
         strict_mode = os.getenv("ARXIV_STRICT_FETCH", "0") == "1"
         level = "ERROR" if strict_mode else "WARNING"
-        print(f"{level}: failed to fetch arXiv feed: {exc}", file=sys.stderr)
+        print(f"{level}: failed to fetch arXiv metadata from DataCite: {exc}", file=sys.stderr)
         if strict_mode:
             return 1
         print("Continuing without README/data changes because strict fetch mode is disabled.")

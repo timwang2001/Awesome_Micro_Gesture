@@ -95,7 +95,7 @@ Representative methods for micro-gesture and micro-action recognition, temporal 
 
 Open an [issue](https://github.com/timwang2001/Awesome_Micro_Gesture/issues) or submit a pull request to add a resource or correct an entry. Use the existing table columns and link to the paper and any official code, data, or project page.
 
-The [weekly arXiv workflow](https://github.com/timwang2001/Awesome_Micro_Gesture/actions/workflows/update_arxiv.yml) lists new candidates in its run summary. When candidates are found, it attaches a patch for review.
+The [weekly arXiv workflow](https://github.com/timwang2001/Awesome_Micro_Gesture/actions/workflows/update_arxiv.yml) searches arXiv records registered with DataCite and lists new candidates in its run summary. When candidates are found, it attaches a patch for review.
 
 ## 🗒️Citation
 
